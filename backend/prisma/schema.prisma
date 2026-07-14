@@ -1,0 +1,222 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ─── USERS ───────────────────────────────────────────────────
+model User {
+  id            String            @id @default(uuid())
+  email         String            @unique
+  passwordHash  String
+  name          String            @default("")
+  role          String            @default("Student") // "Student" | "Admin" | "Moderator"
+  createdAt     DateTime          @default(now())
+  favorites     Favorite[]
+  comparisons   SavedComparison[]
+  questions     Question[]
+  answers       Answer[]
+  reviews       Review[]
+}
+
+// ─── COLLEGES ────────────────────────────────────────────────
+model College {
+  id               String       @id @default(uuid())
+  slug             String       @unique
+  name             String
+  shortName        String       @default("")
+  state            String
+  city             String
+  type             String       // "Government" | "Private" | "Deemed"
+  affiliation      String       @default("") // "UGC" | "AICTE" | "Autonomous"
+  establishedYear  Int?
+  feesMin          Int          @default(0)
+  feesMax          Int          @default(0)
+  rating           Float        @default(0) // 0-5
+  imageUrl         String       @default("")
+  description      String       @default("")
+  website          String       @default("")
+  accreditation    String       @default("")
+  naacGrade        String       @default("A+")
+  nirfRank         Int          @default(50)
+  campusSize       String       @default("")
+  // Synthetic / verified data flag (JSON string: {"name":true,"location":true,"fees":false,...})
+  isVerifiedData   String       @default("{}")
+  // Legacy compat fields (kept for existing frontend components)
+  location         String       @default("")
+  country          String       @default("India")
+  lat              Float        @default(0)
+  lng              Float        @default(0)
+  nationalRanking  Int          @default(999)
+  globalRanking    Int?
+  avgPackage       String       @default("")
+  highestPackage   String       @default("")
+  placementRate    Int          @default(0)
+  hostelFee        Int          @default(0)
+  // Review summary fields (legacy)
+  placementsReview String       @default("")
+  facultyReview    String       @default("")
+  hostelReview     String       @default("")
+  campusLifeReview String       @default("")
+  foodReview       String       @default("")
+  infraReview      String       @default("")
+  clubsReview      String       @default("")
+  researchReview   String       @default("")
+  overallSentiment String       @default("Neutral")
+  sentimentScore   Int          @default(70)
+
+  courses          Course[]
+  placements       Placement[]
+  cutoffs          ExamCutoff[]
+  questions        Question[]
+  favorites        Favorite[]
+  reviews          Review[]
+  highlights       String       @default("[]")
+  images           CollegeImage[]
+}
+
+// ─── COLLEGE IMAGES ──────────────────────────────────────────
+model CollegeImage {
+  id           String   @id @default(uuid())
+  collegeId    String
+  college      College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  title        String
+  category     String
+  imageUrl     String
+  thumbnailUrl String   @default("")
+  source       String   @default("")
+  photographer String   @default("")
+  license      String   @default("")
+  isOfficial   Boolean  @default(true)
+  sourceWebsite String   @default("")
+  width         Int      @default(1200)
+  height        Int      @default(800)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt @default(now())
+
+  @@index([collegeId])
+}
+
+
+// ─── COURSES ─────────────────────────────────────────────────
+model Course {
+  id          String  @id @default(uuid())
+  collegeId   String
+  college     College @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  name        String  // "B.Tech Computer Science"
+  degreeLevel String  @default("UG") // "UG" | "PG" | "PhD" | "Diploma"
+  duration    String  @default("4 Years")
+  seats       Int?
+
+  @@index([collegeId])
+}
+
+// ─── PLACEMENTS ──────────────────────────────────────────────
+model Placement {
+  id                  String  @id @default(uuid())
+  collegeId           String
+  college             College @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  year                Int
+  placementPercentage Float   @default(0)
+  avgPackage          Float   @default(0)  // in LPA
+  medianPackage       Float   @default(0)
+  highestPackage      Float   @default(0)
+  topRecruiters       String  @default("") // comma-separated
+
+  @@unique([collegeId, year])
+  @@index([collegeId])
+}
+
+// ─── EXAM CUTOFFS ────────────────────────────────────────────
+model ExamCutoff {
+  id           String  @id @default(uuid())
+  collegeId    String
+  college      College @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  examName     String  // "JEE Main" | "JEE Advanced" | "GATE" | "CAT" | "NEET"
+  category     String  // "General" | "OBC" | "SC" | "ST" | "EWS"
+  closingRank  Int
+  year         Int
+
+  @@index([collegeId])
+  @@index([examName, category])
+}
+
+// ─── FAVORITES ───────────────────────────────────────────────
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  collegeId String
+  college   College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, collegeId])
+}
+
+// ─── SAVED COMPARISONS ──────────────────────────────────────
+model SavedComparison {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  collegeSlugs String // comma-separated slugs: "iit-bombay,iit-delhi,bits-pilani"
+  createdAt  DateTime @default(now())
+}
+
+// ─── QUESTIONS & ANSWERS ─────────────────────────────────────
+model Question {
+  id          String   @id @default(uuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  collegeId   String?
+  college     College? @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  title       String
+  body        String
+  votes       Int      @default(0)
+  // Legacy fields for backward compat
+  author      String   @default("Anonymous")
+  avatar      String   @default("A")
+  role        String   @default("Student")
+  reputation  Int      @default(10)
+  tags        String   @default("General") // comma-separated
+  createdAt   DateTime @default(now())
+  answers     Answer[]
+}
+
+model Answer {
+  id         String   @id @default(uuid())
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body       String
+  votes      Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([questionId])
+}
+
+// ─── REVIEWS ─────────────────────────────────────────────────
+model Review {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  collegeId String
+  college   College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  rating    Int      // 1 to 5
+  category  String   // "Academics" | "Placements" | "Infrastructure" | "Hostel" | "Campus Life"
+  comment   String
+  createdAt DateTime @default(now())
+}
+
+// ─── SCHOLARSHIPS ────────────────────────────────────────────
+model Scholarship {
+  id       String @id @default(uuid())
+  name     String
+  provider String
+  amount   String
+  criteria String
+  deadline String
+  category String // "Government" | "Private" | "International"
+}
