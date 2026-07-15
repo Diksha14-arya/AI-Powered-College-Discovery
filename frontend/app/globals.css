@@ -3,26 +3,27 @@
 @import "tailwindcss";
 
 :root {
-  /* HSL Color System - Light Theme */
-  --bg-dark: 36 20% 98%;       /* Ivory #FAF8F5 */
-  --bg-panel: 0 0% 100%;       /* White #FFFFFF */
-  --bg-gray: 240 6% 96%;       /* Light Gray #F5F5F7 */
-  --bg-lavender: 248 100% 95%;  /* Lavender #E9E5FF */
-  --bg-skyblue: 210 100% 93%;   /* Sky Blue #DDEEFF */
-  --bg-mint: 144 100% 95%;      /* Mint Green #E8FFF1 */
-  --bg-peach: 28 100% 93%;      /* Peach #FFEBD9 */
-  --bg-softpink: 336 100% 95%;  /* Soft Pink #FFE6F0 */
+  /* HSL Color System - Dark Theme */
+  --bg-dark: 240 15% 4%;        /* Near black #0A0A0A */
+  --bg-panel: 240 15% 7%;       /* Deep dark panel #111317 */
+  --bg-gray: 240 12% 10%;       /* Dark gray for fields #16181F */
+  --bg-lavender: 262 25% 15%;   /* Deep purple tint #241D3B */
+  --bg-skyblue: 210 25% 15%;    /* Deep blue tint #1A2436 */
+  --bg-mint: 144 20% 10%;       /* Deep mint tint #122118 */
+  --bg-peach: 28 20% 10%;       /* Deep peach tint #241812 */
+  --bg-softpink: 336 20% 10%;   /* Deep pink tint #26121D */
 
   /* Accents */
-  --primary-cyan: 220 90% 50%;      /* Royal Blue */
-  --secondary-purple: 262 83% 58%;  /* Lavender Purple */
-  --accent-pink: 328 100% 54%;      /* Coral/Soft Pink */
-  --accent-emerald: 150 70% 45%;    /* Emerald Green */
-  --accent-gold: 45 80% 50%;        /* Gold */
+  --primary-cyan: 195 100% 50%;     /* Neon Cyan */
+  --secondary-purple: 265 100% 68%; /* Neon Purple */
+  --accent-pink: 328 100% 60%;     /* Hot Pink */
+  --accent-emerald: 150 75% 50%;   /* Vibrant Emerald */
+  --accent-gold: 45 90% 55%;       /* Electric Gold */
+  --accent-orange: 20 100% 55%;     /* Electric Neon Orange */
 
-  --border-glass: 0 0% 0% / 0.06;
-  --text-primary: 240 10% 15%;      /* Dark Slate #1f2937 */
-  --text-muted: 240 5% 45%;         /* Medium Slate Gray */
+  --border-glass: 0 0% 100% / 0.08; /* White/8% border */
+  --text-primary: 210 20% 98%;      /* Light gray/white text #F8F9FA */
+  --text-muted: 210 10% 70%;         /* Muted gray text #A0AEC0 */
   
   /* Fonts */
   --font-sans: 'Inter', system-ui, sans-serif;
@@ -67,31 +68,35 @@ body {
 
 /* Glassmorphic Panel Utilities */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  background: rgba(17, 24, 39, 0.55);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-lg);
-  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.04);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
   transition: var(--transition-smooth);
+  will-change: transform, border-color, box-shadow;
 }
 .glass-panel:hover {
-  border-color: hsl(var(--secondary-purple) / 0.2);
-  box-shadow: 0 8px 32px 0 rgba(124, 58, 237, 0.06);
+  transform: translateY(-4px);
+  border-color: hsl(var(--primary-cyan) / 0.35);
+  box-shadow: 0 12px 40px 0 rgba(6, 182, 212, 0.15);
 }
 
 .glass-panel-purple {
-  background: rgba(233, 229, 255, 0.6);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(124, 58, 237, 0.1);
+  background: rgba(26, 18, 59, 0.55);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(139, 92, 246, 0.15);
   border-radius: var(--radius-lg);
-  box-shadow: 0 8px 32px 0 rgba(124, 58, 237, 0.04);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
   transition: var(--transition-smooth);
+  will-change: transform, border-color, box-shadow;
 }
 .glass-panel-purple:hover {
-  border-color: hsl(var(--secondary-purple) / 0.3);
-  box-shadow: 0 8px 32px 0 rgba(124, 58, 237, 0.08);
+  transform: translateY(-4px);
+  border-color: hsl(var(--secondary-purple) / 0.45);
+  box-shadow: 0 12px 40px 0 rgba(139, 92, 246, 0.15);
 }
 
 /* Text Gradients */
@@ -355,4 +360,254 @@ body {
     margin-left: 220px;
   }
 }
+
+/* ────────────────────────────────────────────────────────── */
+/* ─── DYNAMIC INTERACTION & PREMIUM ANIMATION MODULES ─── */
+/* ────────────────────────────────────────────────────────── */
+
+/* 1. Custom Interactive Cursors */
+.custom-cursor {
+  width: 8px;
+  height: 8px;
+  background-color: hsl(var(--primary-cyan));
+  border-radius: 50%;
+  position: fixed;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 9999;
+  transition: width 0.15s ease, height 0.15s ease, background-color 0.15s ease;
+}
+.cursor-glow {
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid hsl(var(--secondary-purple) / 0.45);
+  background-color: hsl(var(--secondary-purple) / 0.04);
+  border-radius: 50%;
+  position: fixed;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 9998;
+  transition: transform 0.08s cubic-bezier(0.25, 1, 0.5, 1), width 0.15s ease, height 0.15s ease, border-color 0.15s ease;
+  box-shadow: 0 0 12px hsl(var(--secondary-purple) / 0.15);
+}
+.custom-cursor.hovering {
+  width: 12px;
+  height: 12px;
+  background-color: hsl(var(--accent-pink));
+}
+.cursor-glow.hovering {
+  width: 52px;
+  height: 52px;
+  border-color: hsl(var(--accent-pink));
+  box-shadow: 0 0 16px hsl(var(--accent-pink) / 0.25);
+  background-color: hsl(var(--accent-pink) / 0.03);
+}
+/* Hide cursor on desktop devices to overlay premium custom cursor */
+@media (min-width: 810px) {
+  body, a, button, input, select, textarea, [role="button"] {
+    cursor: none !important;
+  }
+}
+
+/* 2. Horizontal Scrolling & Gentle Snapping Panel mechanics */
+.horizontal-scroll-container {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;  /* IE/Edge */
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  width: 100%;
+}
+.horizontal-scroll-container::-webkit-scrollbar {
+  display: none; /* Webkit browser scrollbar removal */
+}
+.horizontal-scroll-container > div {
+  scroll-snap-align: start;
+}
+@media (max-width: 810px) {
+  .horizontal-scroll-container {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    gap: 40px !important;
+  }
+  .horizontal-scroll-container > div {
+    scroll-snap-align: none !important;
+  }
+}
+
+/* 3. Enhanced Sidebar & Active Indicator Slides */
+.sidebar-item {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s ease, background-color 0.25s ease;
+}
+.sidebar-item:hover {
+  transform: translateX(6px);
+  color: hsl(var(--primary-cyan)) !important;
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+.sidebar-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 15%;
+  height: 70%;
+  width: 3px;
+  background: linear-gradient(to bottom, hsl(var(--primary-cyan)), hsl(var(--secondary-purple)));
+  border-radius: 2px;
+  box-shadow: 0 0 8px hsl(var(--primary-cyan));
+  animation: pulse-glow 2s infinite ease-in-out;
+}
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* 4. GPU-Accelerated 3D Cards Tilt & Hover shine */
+.glass-panel {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform, border-color, box-shadow;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+/* Radial hover spotlight element layer */
+.glass-panel::after {
+  content: '';
+  position: absolute;
+  top: -150%;
+  left: -150%;
+  width: 300%;
+  height: 300%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 60%);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  opacity: 0;
+  z-index: 1;
+}
+.glass-panel:hover::after {
+  opacity: 1;
+}
+
+/* 5. Button Gradient Sweeps */
+.gradient-btn, .outline-btn {
+  position: relative;
+  overflow: hidden;
+}
+.gradient-btn::before, .outline-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.12) 30%,
+    rgba(255, 255, 255, 0.25) 50%,
+    rgba(255, 255, 255, 0.12) 70%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+.gradient-btn:hover::before, .outline-btn:hover::before {
+  animation: shine-sweep 1.2s ease-in-out infinite;
+}
+@keyframes shine-sweep {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* 6. Layout Overflow Constraints & Vertical Scrolling Fix */
+html,
+body {
+  overflow-x: hidden;
+  width: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.main-container {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+/* 7. Premium Hero Component Visual Styles & Animations */
+.hero-gradient-bg {
+  background: radial-gradient(circle at 20% 30%, rgba(6, 182, 212, 0.15) 0%, transparent 50%),
+              radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+              linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(10, 10, 10, 1) 100%);
+  background-size: 200% 200%;
+  animation: shiftGradient 15s ease infinite;
+}
+
+.hero-grid-overlay {
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 35px 35px;
+  animation: moveGrid 30s linear infinite;
+}
+
+.hero-glowing-title {
+  text-shadow: 0 0 40px rgba(6, 182, 212, 0.15), 0 0 80px rgba(139, 92, 246, 0.1);
+}
+
+/* 8. Keyframe Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gentleFloat {
+  0% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1deg);
+  }
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+}
+
+@keyframes shiftGradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes moveGrid {
+  from { background-position: 0 0; }
+  to { background-position: 35px 35px; }
+}
+
+/* 9. Staggered Entrance Animations */
+.hero-fade-in > * {
+  opacity: 0;
+  animation: fadeInUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.hero-fade-in .hero-stagger-1 { animation-delay: 0.1s; }
+.hero-fade-in .hero-stagger-2 { animation-delay: 0.25s; }
+.hero-fade-in .hero-stagger-3 { animation-delay: 0.4s; }
+.hero-fade-in .hero-stagger-4 { animation-delay: 0.55s; }
+.hero-fade-in .hero-stagger-5 { animation-delay: 0.7s; }
+
+
 

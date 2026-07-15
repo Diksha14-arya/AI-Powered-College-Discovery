@@ -21,7 +21,7 @@ export const Wishlist: React.FC<WishlistProps> = ({ onSelectCollege }) => {
         return;
       }
 
-      const response = await fetch('http://localhost:5000/api/users/saved', {
+      const response = await fetch('/api/users/saved', {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -50,7 +50,7 @@ export const Wishlist: React.FC<WishlistProps> = ({ onSelectCollege }) => {
       const token = localStorage.getItem('token');
       if (!token) return;
 
-      const response = await fetch(`http://localhost:5000/api/colleges/${collegeId}/save`, {
+      const response = await fetch(`/api/colleges/${collegeId}/save`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`

@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   keywords: "College Discovery, College Compass, Admission Predictor, Cutoffs, Higher Education, Student Community Forum, Scholarships",
 };
 
+import Providers from "./providers";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -16,7 +18,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <AppShell>{children}</AppShell>
+        <Providers>
+          <AppShell>{children}</AppShell>
+        </Providers>
       </body>
     </html>
   );

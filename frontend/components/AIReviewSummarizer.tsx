@@ -9,7 +9,7 @@ export const AIReviewSummarizer: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/colleges')
+    fetch('/api/colleges')
       .then(res => res.json())
       .then(data => {
         setColleges(data);

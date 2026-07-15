@@ -38,6 +38,8 @@ export interface College {
   images: CollegeImage[];
   naacGrade: string;
   nirfRank: number;
+  imageUrl?: string;
+  rating?: number;
 }
 
 export interface CollegeImage {

@@ -15,7 +15,7 @@ export const CollegeCompare: React.FC<CompareProps> = ({ initialColleges }) => {
   const [compareId, setCompareId] = useState('');
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/colleges')
+    fetch('/api/colleges')
       .then(res => res.json())
       .then(data => {
         setColleges(data);

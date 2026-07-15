@@ -25,7 +25,7 @@ export const AIPredictor: React.FC<PredictorProps> = ({ onSelectCollege, onNavig
     setLoading(true);
 
     setTimeout(() => {
-      fetch('http://localhost:5000/api/predict', {
+      fetch('/api/predict', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ exam, score, category, gender, homeState })

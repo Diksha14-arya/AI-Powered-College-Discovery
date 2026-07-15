@@ -60,7 +60,7 @@ export const AIRecommendation: React.FC<RecommendationProps> = ({ onSelectColleg
       } else {
         clearInterval(interval);
         
-        fetch('http://localhost:5000/api/recommendations', {
+        fetch('/api/recommendations', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(criteria)

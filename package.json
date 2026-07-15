@@ -1,0 +1,11 @@
+{
+  "name": "campusverse-ai-root",
+  "version": "1.0.0",
+  "description": "CampusVerse AI root controller script",
+  "scripts": {
+    "dev": "npx -y concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "build:frontend": "npm run build --prefix frontend",
+    "build:backend": "npm run build --prefix backend",
+    "build": "npm run build:backend && npm run build:frontend"
+  }
+}

@@ -40,7 +40,7 @@ export const AdminPortal: React.FC = () => {
     }
 
     try {
-      const res = await fetch(`http://localhost:5000/api/admin/colleges/${selectedScrapeId}/scrape-images`, {
+      const res = await fetch(`/api/admin/colleges/${selectedScrapeId}/scrape-images`, {
         method: 'POST'
       });
       if (res.ok) {
@@ -59,7 +59,7 @@ export const AdminPortal: React.FC = () => {
 
   const fetchRecords = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/colleges');
+      const res = await fetch('/api/colleges');
       if (res.ok) {
         const data = await res.json();
         setRecords(data);
@@ -114,7 +114,7 @@ export const AdminPortal: React.FC = () => {
           });
         }
 
-        const response = await fetch('http://localhost:5000/api/admin/colleges/import', {
+        const response = await fetch('/api/admin/colleges/import', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -146,7 +146,7 @@ export const AdminPortal: React.FC = () => {
     if (!token) return;
 
     try {
-      const res = await fetch(`http://localhost:5000/api/admin/colleges/${id}`, {
+      const res = await fetch(`/api/admin/colleges/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`

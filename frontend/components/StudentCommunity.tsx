@@ -38,7 +38,7 @@ export const StudentCommunity: React.FC = () => {
 
   const fetchQuestions = () => {
     setLoading(true);
-    fetch('http://localhost:5000/api/community/questions')
+    fetch('/api/community/questions')
       .then(res => res.json())
       .then(data => {
         setQuestions(data);
@@ -72,7 +72,7 @@ export const StudentCommunity: React.FC = () => {
       }
     }
 
-    fetch('http://localhost:5000/api/community/questions', {
+    fetch('/api/community/questions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -105,7 +105,7 @@ export const StudentCommunity: React.FC = () => {
 
   const fetchAnswers = (questionId: string) => {
     setLoadingAnswers(true);
-    fetch(`http://localhost:5000/api/community/questions/${questionId}/answers`)
+    fetch(`/api/community/questions/${questionId}/answers`)
       .then(res => res.ok ? res.json() : [])
       .then(data => {
         setAnswers(data);
@@ -127,7 +127,7 @@ export const StudentCommunity: React.FC = () => {
       return;
     }
 
-    fetch(`http://localhost:5000/api/community/questions/${questionId}/answers`, {
+    fetch(`/api/community/questions/${questionId}/answers`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

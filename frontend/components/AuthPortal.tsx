@@ -23,8 +23,8 @@ export const AuthPortal: React.FC<AuthProps> = ({ onLoginSuccess }) => {
 
     try {
       const url = isLogin 
-        ? 'http://localhost:5000/api/auth/login'
-        : 'http://localhost:5000/api/auth/register';
+        ? '/api/auth/login'
+        : '/api/auth/register';
 
       const body = isLogin 
         ? { email, password }

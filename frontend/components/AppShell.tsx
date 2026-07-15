@@ -1,13 +1,32 @@
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AIChatCounselor } from './AIChatCounselor';
 import { 
   Globe, Compass, Award, MessageSquare, Search, Briefcase, 
   BarChart2, User, Bot, X, Heart, Home as HomeIcon, 
-  Bell, LogOut, GraduationCap, ArrowRight
+  Bell, LogOut, GraduationCap, ArrowRight, ArrowLeftRight
 } from 'lucide-react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
+
+const BackgroundShape = () => {
+  const meshRef = useRef<THREE.Mesh>(null);
+  useFrame(({ clock }) => {
+    if (meshRef.current) {
+      meshRef.current.rotation.x = clock.getElapsedTime() * 0.05;
+      meshRef.current.rotation.y = clock.getElapsedTime() * 0.08;
+    }
+  });
+  return (
+    <mesh ref={meshRef}>
+      <torusKnotGeometry args={[1.5, 0.45, 120, 16]} />
+      <meshBasicMaterial color="#8b5cf6" wireframe transparent opacity={0.07} />
+    </mesh>
+  );
+};
+
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -19,12 +38,99 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const [user, setUser] = useState<{ email: string; role: 'Student' | 'Admin' | 'Moderator' } | null>(null);
   const [counselorOpen, setCounselorOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
+  const [mounted, setMounted] = useState(false);
+
+  // Custom cursor position and interactive states
+  const [mousePos, setMousePos] = useState({ x: -100, y: -100 });
+  const [glowPos, setGlowPos] = useState({ x: -100, y: -100 });
+  const [isHovering, setIsHovering] = useState(false);
+  const [showCursor, setShowCursor] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    
+    // Suppress external browser extension or automation tool errors to prevent Next.js terminal console spam
+    const handleWindowError = (e: ErrorEvent) => {
+      if (e.message && (
+        e.message.includes("setting 'value'") ||
+        e.message.includes("properties of undefined") ||
+        e.message.includes("properties of null")
+      )) {
+        e.preventDefault();
+      }
+    };
+    
+    window.addEventListener('error', handleWindowError);
+    return () => {
+      window.removeEventListener('error', handleWindowError);
+    };
+  }, []);
+
+  // Handle desktop resize checks and custom cursor mouse tracking
+  useEffect(() => {
+    const checkDesktop = () => {
+      setShowCursor(window.innerWidth >= 810);
+    };
+    checkDesktop();
+    window.addEventListener('resize', checkDesktop);
+
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePos({ x: e.clientX, y: e.clientY });
+    };
+
+    const handleMouseOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target) return;
+      
+      const isLinkOrBtn = 
+        target.tagName === 'A' || 
+        target.tagName === 'BUTTON' || 
+        target.closest('a') || 
+        target.closest('button') || 
+        target.style.cursor === 'pointer' ||
+        target.classList.contains('sidebar-item') ||
+        target.classList.contains('gradient-btn') ||
+        target.classList.contains('outline-btn') ||
+        target.classList.contains('tab-btn');
+        
+      setIsHovering(!!isLinkOrBtn);
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseover', handleMouseOver);
+
+    return () => {
+      window.removeEventListener('resize', checkDesktop);
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseover', handleMouseOver);
+    };
+  }, []);
+
+  // Slow-lag smooth easing animation for the outer cursor glow
+  useEffect(() => {
+    if (!showCursor) return;
+    let animId: number;
+    const updateGlow = () => {
+      setGlowPos((prev) => {
+        const dx = mousePos.x - prev.x;
+        const dy = mousePos.y - prev.y;
+        return {
+          x: prev.x + dx * 0.18,
+          y: prev.y + dy * 0.18
+        };
+      });
+      animId = requestAnimationFrame(updateGlow);
+    };
+    animId = requestAnimationFrame(updateGlow);
+    return () => cancelAnimationFrame(animId);
+  }, [mousePos, showCursor]);
+
 
   // Restore Session
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (token) {
-      fetch('http://localhost:5000/api/auth/me', {
+      fetch('/api/auth/me', {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -64,7 +170,14 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   };
 
   return (
-    <div className="shell-container">
+    <div className="shell-container" style={{ position: 'relative', overflow: 'hidden' }}>
+      {mounted && (
+        <div style={{ position: 'fixed', top: '-30px', right: '-30px', width: '380px', height: '380px', zIndex: 0, pointerEvents: 'none', mixBlendMode: 'screen', opacity: 0.9 }}>
+          <Canvas camera={{ position: [0, 0, 4] }}>
+            <BackgroundShape />
+          </Canvas>
+        </div>
+      )}
       {/* LEFT SIDEBAR NAVIGATION */}
       <aside className="sidebar">
         {/* Brand Logo */}
@@ -100,13 +213,13 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             <Award size={16} /> Rank Predictor
           </Link>
           <Link href="/compare" className={`sidebar-item ${isActive('/compare') ? 'active' : ''}`}>
-            Compare
+            <ArrowLeftRight size={16} /> Compare
           </Link>
           <Link href="/scholarships" className={`sidebar-item ${isActive('/scholarships') ? 'active' : ''}`}>
-            Scholarships
+            <GraduationCap size={16} /> Scholarships
           </Link>
           <Link href="/community" className={`sidebar-item ${isActive('/community') ? 'active' : ''}`}>
-            Community Q&A
+            <MessageSquare size={16} /> Community Q&A
           </Link>
           <Link href="/career" className={`sidebar-item ${isActive('/career') ? 'active' : ''}`}>
             <Briefcase size={16} /> Career Path
@@ -127,27 +240,30 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         </nav>
 
         {/* Auth / Profile & Signout at Sidebar Bottom */}
-        <div style={{ borderTop: '1px solid rgba(0,0,0,0.06)', paddingTop: '16px', marginTop: 'auto' }}>
-          {user ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'hsl(var(--bg-lavender))', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 'bold', color: 'hsl(var(--secondary-purple))' }}>
-                  {user.email[0].toUpperCase()}
-                </div>
-                <div style={{ overflow: 'hidden' }}>
-                  <span style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'hsl(var(--text-primary))', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
-                    {user.email.split('@')[0]}
-                  </span>
-                  <span className="badge badge-purple" style={{ fontSize: '8px', padding: '1px 4px' }}>{user.role}</span>
-                </div>
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '16px', marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div className="glass-panel" style={{ padding: '12px', background: 'rgba(255,255,255,0.02)', display: 'flex', alignItems: 'center', gap: '10px', borderRadius: '12px', transform: 'none' }}>
+            <div style={{ position: 'relative', flexShrink: 0 }}>
+              <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 'bold', color: 'white', boxShadow: '0 0 10px rgba(139, 92, 246, 0.3)' }}>
+                {user ? user.email[0].toUpperCase() : 'DA'}
               </div>
-              <button onClick={handleLogout} className="outline-btn" style={{ padding: '6px 12px', fontSize: '11px', width: '100%', display: 'flex', justifyContent: 'center', gap: '6px' }}>
-                <LogOut size={12} /> Sign Out
-              </button>
+              <span style={{ position: 'absolute', bottom: '0', right: '0', width: '8px', height: '8px', background: '#10b981', border: '1.5px solid #0E1420', borderRadius: '50%' }} />
             </div>
+            <div style={{ overflow: 'hidden', flex: 1 }}>
+              <span style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'white', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
+                {user ? user.email.split('@')[0] : 'Diksha Arya'}
+              </span>
+              <span style={{ display: 'block', fontSize: '9px', fontWeight: 600, color: '#c084fc', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                {user ? `${user.role} Member` : 'Premium Member'}
+              </span>
+            </div>
+          </div>
+          {user ? (
+            <button onClick={handleLogout} className="outline-btn" style={{ padding: '8px 12px', fontSize: '11px', width: '100%', display: 'flex', justifyContent: 'center', gap: '6px', background: 'rgba(255,255,255,0.02)', color: '#fff', borderColor: 'rgba(255,255,255,0.1)' }}>
+              <LogOut size={12} /> Sign Out
+            </button>
           ) : (
             <Link href="/auth" style={{ textDecoration: 'none' }}>
-              <button className="gradient-btn" style={{ padding: '8px 16px', fontSize: '12px', width: '100%' }}>
+              <button className="gradient-btn" style={{ padding: '8px 16px', fontSize: '12.5px', width: '100%' }}>
                 <User size={13} /> Access Portal
               </button>
             </Link>
@@ -289,6 +405,18 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             }} />
           )}
         </button>
+      {showCursor && (
+        <>
+          <div 
+            className={`custom-cursor ${isHovering ? 'hovering' : ''}`} 
+            style={{ left: `${mousePos.x}px`, top: `${mousePos.y}px` }} 
+          />
+          <div 
+            className={`cursor-glow ${isHovering ? 'hovering' : ''}`} 
+            style={{ left: `${glowPos.x}px`, top: `${glowPos.y}px` }} 
+          />
+        </>
+      )}
       </div>
     </div>
   );

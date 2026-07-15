@@ -57,7 +57,7 @@ export const CollegeDetail: React.FC<DetailProps> = ({ college, onNavigateToTab 
     const checkBookmark = async () => {
       if (!token) return;
       try {
-        const res = await fetch('http://localhost:5000/api/users/saved', {
+        const res = await fetch('/api/users/saved', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
@@ -106,7 +106,7 @@ export const CollegeDetail: React.FC<DetailProps> = ({ college, onNavigateToTab 
     }
     setIsSaving(true);
     try {
-      const url = `http://localhost:5000/api/colleges/${college.id}/save`;
+      const url = `/api/colleges/${college.id}/save`;
       const method = isBookmarked ? 'DELETE' : 'POST';
       const res = await fetch(url, {
         method,
@@ -137,7 +137,7 @@ export const CollegeDetail: React.FC<DetailProps> = ({ college, onNavigateToTab 
     setReviewMessage('');
 
     try {
-      const res = await fetch(`http://localhost:5000/api/colleges/${college.id}/reviews`, {
+      const res = await fetch(`/api/colleges/${college.id}/reviews`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

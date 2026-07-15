@@ -41,7 +41,7 @@ export const AIChatCounselor: React.FC = () => {
     setFileName(null);
     setLoading(true);
 
-    fetch('http://localhost:5000/api/counselor', {
+    fetch('/api/counselor', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: userMessageText })

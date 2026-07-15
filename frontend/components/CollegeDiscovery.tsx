@@ -30,7 +30,7 @@ export const CollegeDiscovery: React.FC<DiscoveryProps> = ({ onSelectCollege, on
       setSavedIds([]);
       return;
     }
-    fetch('http://localhost:5000/api/users/saved', {
+    fetch('/api/users/saved', {
       headers: { 'Authorization': `Bearer ${token}` }
     })
       .then(res => res.ok ? res.json() : [])
@@ -52,7 +52,7 @@ export const CollegeDiscovery: React.FC<DiscoveryProps> = ({ onSelectCollege, on
     const courseParam = searchParams.get('course');
     if (courseParam) query.append('course', courseParam);
 
-    fetch(`http://localhost:5000/api/colleges?${query.toString()}`)
+    fetch(`/api/colleges?${query.toString()}`)
       .then(res => {
         if (res.ok) return res.json();
         // If server returns paginated response, extract the data array

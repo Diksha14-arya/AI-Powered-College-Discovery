@@ -13,7 +13,7 @@ export const ScholarshipHub: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/scholarships')
+    fetch('/api/scholarships')
       .then(res => res.json())
       .then(data => {
         setScholarships(data);
