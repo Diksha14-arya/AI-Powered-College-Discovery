@@ -307,7 +307,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         </header>
 
         {/* PRIMARY STAGE CONTENT */}
-        <div style={{ padding: '24px', flex: 1 }}>
+        <div style={{ padding: '24px', flex: 1, minHeight: 0, overflow: 'hidden' }}>
           {children}
         </div>
       </main>
@@ -357,7 +357,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               </button>
             </div>
             {/* Embedded Counselor Chat */}
-            <div style={{ flex: 1, overflowY: 'auto', background: 'transparent' }}>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
               <AIChatCounselor />
             </div>
           </div>

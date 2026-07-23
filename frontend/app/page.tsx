@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { College } from '../components/types';
 import { 
   Globe, Compass, Award, Search, CheckCircle, 
@@ -27,7 +28,7 @@ const ThreeDHeroGlobe = () => {
       const v = Math.random();
       const theta = u * 2.0 * Math.PI;
       const phi = Math.acos(2.0 * v - 1.0);
-      const r = 2.2 + Math.random() * 2.8; // drift boundary
+      const r = 2.2 + Math.random() * 2.8;
       arr[i] = r * Math.sin(phi) * Math.cos(theta);
       arr[i + 1] = r * Math.sin(phi) * Math.sin(theta);
       arr[i + 2] = r * Math.cos(phi);
@@ -35,157 +36,57 @@ const ThreeDHeroGlobe = () => {
     return arr;
   }, []);
 
-  // College nodes orbiting/floating around the central node
   const nodeCount = 9;
   const nodes = React.useMemo(() => {
     const list = [];
     for (let i = 0; i < nodeCount; i++) {
       const theta = (i / nodeCount) * 2 * Math.PI + 0.3;
-      const phi = Math.acos((Math.random() * 1.6) - 0.8); // concentrate near equator
+      const phi = Math.acos((Math.random() * 1.6) - 0.8);
       const r = 1.65;
-      const x = r * Math.sin(phi) * Math.cos(theta);
-      const y = r * Math.sin(phi) * Math.sin(theta);
-      const z = r * Math.cos(phi);
-      list.push(new THREE.Vector3(x, y, z));
+      list.push({
+        pos: [
+          r * Math.sin(phi) * Math.cos(theta),
+          r * Math.sin(phi) * Math.sin(theta),
+          r * Math.cos(phi)
+        ] as [number, number, number],
+        size: 0.04 + Math.random() * 0.03
+      });
     }
     return list;
   }, []);
 
-  // AI connection lines network path
-  const linePoints = React.useMemo(() => {
-    const pts: THREE.Vector3[] = [];
-    for (let i = 0; i < nodes.length; i++) {
-      // Connect each node back to the center
-      pts.push(new THREE.Vector3(0, 0, 0), nodes[i]);
-      // Interconnect nodes sequentially
-      const nextNode = nodes[(i + 1) % nodes.length];
-      pts.push(nodes[i], nextNode);
-    }
-    return pts;
-  }, [nodes]);
-
-  useFrame(({ clock, pointer }) => {
-    const elapsed = clock.getElapsedTime();
-
-    // Slow rotation of central earth wireframe
-    if (globeRef.current) {
-      globeRef.current.rotation.y = elapsed * 0.10;
-      globeRef.current.rotation.x = elapsed * 0.03;
-    }
-
-    // Outer pink planetary system ring rotation
-    if (ringRef.current) {
-      ringRef.current.rotation.z = -elapsed * 0.15;
-      ringRef.current.rotation.x = Math.PI / 3.2 + Math.sin(elapsed * 0.08) * 0.08;
-    }
-
-    // Outer particle field rotation
-    if (particleRef.current) {
-      particleRef.current.rotation.y = -elapsed * 0.04;
-    }
-
-    // Parallax mouse hover response
+  useFrame(({ clock }) => {
+    const elapsedTime = clock.getElapsedTime();
     if (groupRef.current) {
-      const targetX = pointer.x * 0.28;
-      const targetY = pointer.y * 0.28;
-      groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, -targetY, 0.06);
-      groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, targetX, 0.06);
-      // Gentle floating animation
-      groupRef.current.position.y = Math.sin(elapsed * 0.7) * 0.06;
+      groupRef.current.rotation.y = elapsedTime * 0.12;
+      groupRef.current.rotation.x = Math.sin(elapsedTime * 0.05) * 0.15;
+    }
+    if (ringRef.current) {
+      ringRef.current.rotation.z = -elapsedTime * 0.2;
+      ringRef.current.rotation.x = Math.PI / 3 + Math.cos(elapsedTime * 0.1) * 0.1;
+    }
+    if (particleRef.current) {
+      particleRef.current.rotation.y = -elapsedTime * 0.04;
     }
   });
 
   return (
     <group ref={groupRef}>
-      {/* Holographic Wireframe Earth Globe */}
       <mesh ref={globeRef}>
-        <sphereGeometry args={[1.35, 24, 24]} />
+        <sphereGeometry args={[1.5, 36, 36]} />
         <meshBasicMaterial 
-          wireframe 
           color="#06b6d4" 
+          wireframe 
           transparent 
           opacity={0.18} 
-          toneMapped={false}
         />
       </mesh>
 
-      {/* Internal Core Glow */}
-      <mesh>
-        <sphereGeometry args={[1.33, 16, 16]} />
-        <meshBasicMaterial 
-          color="#8b5cf6" 
-          transparent 
-          opacity={0.05} 
-          toneMapped={false}
-        />
+      <mesh ref={ringRef}>
+        <ringGeometry args={[1.9, 1.94, 64]} />
+        <meshBasicMaterial color="#a855f7" transparent opacity={0.35} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Outer planetary orbital rings */}
-      <mesh ref={ringRef} rotation={[Math.PI / 3, 0, 0]}>
-        <ringGeometry args={[1.60, 1.70, 64]} />
-        <meshBasicMaterial 
-          color="#ec4899" 
-          transparent 
-          opacity={0.12} 
-          side={THREE.DoubleSide}
-          toneMapped={false}
-        />
-      </mesh>
-
-      <mesh rotation={[Math.PI / 4, Math.PI / 6, 0]}>
-        <ringGeometry args={[2.05, 2.07, 64]} />
-        <meshBasicMaterial 
-          color="#06b6d4" 
-          transparent 
-          opacity={0.06} 
-          side={THREE.DoubleSide}
-          toneMapped={false}
-        />
-      </mesh>
-
-      {/* Floating college node points */}
-      {nodes.map((pos, idx) => (
-        <group key={idx} position={pos}>
-          <mesh>
-            <sphereGeometry args={[0.05, 8, 8]} />
-            <meshBasicMaterial 
-              color={idx % 2 === 0 ? "#06b6d4" : "#ec4899"} 
-              transparent 
-              opacity={0.7}
-              toneMapped={false}
-            />
-          </mesh>
-          {/* Subtle node halo */}
-          <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[0.08, 0.10, 16]} />
-            <meshBasicMaterial 
-              color="#8b5cf6" 
-              transparent 
-              opacity={0.3} 
-              side={THREE.DoubleSide}
-              toneMapped={false}
-            />
-          </mesh>
-        </group>
-      ))}
-
-      {/* AI Network connected pathways */}
-      <lineSegments>
-        <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            args={[new Float32Array(linePoints.flatMap(p => [p.x, p.y, p.z])), 3]}
-          />
-        </bufferGeometry>
-        <lineBasicMaterial 
-          color="#8b5cf6" 
-          transparent 
-          opacity={0.10} 
-          linewidth={1}
-        />
-      </lineSegments>
-
-      {/* Drift particles atmosphere */}
       <points ref={particleRef}>
         <bufferGeometry>
           <bufferAttribute
@@ -193,36 +94,35 @@ const ThreeDHeroGlobe = () => {
             args={[positions, 3]}
           />
         </bufferGeometry>
-        <pointsMaterial 
-          color="#ffffff" 
-          size={0.03} 
-          transparent 
-          opacity={0.4} 
-          sizeAttenuation={true}
-        />
+        <pointsMaterial size={0.035} color="#38bdf8" transparent opacity={0.6} />
       </points>
+
+      {nodes.map((n, idx) => (
+        <mesh key={idx} position={n.pos}>
+          <sphereGeometry args={[n.size, 16, 16]} />
+          <meshBasicMaterial color={idx % 2 === 0 ? "#06b6d4" : "#c084fc"} />
+        </mesh>
+      ))}
     </group>
   );
 };
 
-// Client-only dynamic wrapper to prevent SSR conflicts and scale Canvas full-bleed behind content
-const GlobeAnimation = dynamic(() => Promise.resolve(function GlobeAnimation() {
+const HeroGlobeCanvas = () => {
   return (
-    <div style={{ width: '100%', height: '100%', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-      <Canvas 
-        style={{ width: '100%', height: '100%', zIndex: 1, minHeight: '520px', pointerEvents: 'none' }} 
-        camera={{ position: [0, 0, 3.8], fov: 60 }}
-      >
-        <ambientLight intensity={0.5} />
-        <pointLight position={[10, 10, 10]} intensity={1} />
-        <ThreeDHeroGlobe />
-      </Canvas>
-    </div>
+    <Canvas camera={{ position: [0, 0, 5], fov: 45 }}>
+      <ambientLight intensity={0.5} />
+      <ThreeDHeroGlobe />
+    </Canvas>
   );
-}), { ssr: false });
+};
 
-// Reusable wrapper to apply premium 3D mouse tilt interactive dynamics to any card
-const TiltWrapper = ({ children, style = {}, className = "glass-panel", onClick }: { children: React.ReactNode; style?: React.CSSProperties; className?: string; onClick?: () => void }) => {
+const GlobeAnimation = dynamic(() => Promise.resolve(HeroGlobeCanvas), {
+  ssr: false,
+  loading: () => <div style={{ width: '100%', height: '100%', opacity: 0.1, background: 'radial-gradient(circle, #06b6d4 0%, transparent 70%)' }} />
+});
+
+// Interactive Tilt Card wrapper for shortcuts
+const TiltWrapper = ({ children, style, onClick, className }: { children: React.ReactNode; style?: React.CSSProperties; onClick?: () => void; className?: string }) => {
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -231,17 +131,14 @@ const TiltWrapper = ({ children, style = {}, className = "glass-panel", onClick 
     const rect = card.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
-    
-    // Smooth 3D tilt angle calculation based on hover vector
-    const rotateX = ((centerY - y) / centerY) * 8; // max 8 degrees
-    const rotateY = ((x - centerX) / centerX) * 8; // max 8 degrees
+    const rotateX = ((centerY - y) / centerY) * 8;
+    const rotateY = ((x - centerX) / centerX) * 8;
     
     card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
-    card.style.borderColor = 'hsl(var(--primary-cyan) / 0.35)';
-    card.style.boxShadow = '0 12px 32px rgba(6, 182, 212, 0.18)';
+    card.style.borderColor = 'rgba(6, 182, 212, 0.4)';
+    card.style.boxShadow = '0 12px 28px rgba(6, 182, 212, 0.15)';
   };
 
   const handleMouseLeave = () => {
@@ -249,7 +146,7 @@ const TiltWrapper = ({ children, style = {}, className = "glass-panel", onClick 
     const card = wrapperRef.current;
     card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0deg)';
     card.style.borderColor = 'rgba(255, 255, 255, 0.08)';
-    card.style.boxShadow = '0 8px 32px 0 rgba(0, 0, 0, 0.37)';
+    card.style.boxShadow = '0 4px 20px 0 rgba(0, 0, 0, 0.3)';
   };
 
   return (
@@ -261,6 +158,8 @@ const TiltWrapper = ({ children, style = {}, className = "glass-panel", onClick 
       onClick={onClick}
       style={{
         transition: 'transform 0.1s ease, border-color 0.2s ease, box-shadow 0.2s ease',
+        borderRadius: '16px',
+        border: '1px solid rgba(255, 255, 255, 0.08)',
         ...style
       }}
     >
@@ -298,9 +197,151 @@ const CountUp = ({ end, duration = 1500, suffix = "" }: { end: number; duration?
   return <span style={{ willChange: 'contents' }}>{count.toLocaleString('en-IN')}{suffix}</span>;
 };
 
+// ─── TOP CAMPUSES DATA STRUCTURE FOR DISCOVER SECTION ───
+export interface TopCampusItem {
+  id: string;
+  name: string;
+  shortName: string;
+  slug: string;
+  image: string;
+  logo: string;
+  city: string;
+  state: string;
+  rating: number;
+  nirfRank: number;
+  fees: string;
+  placement: string;
+  placementRate: number;
+}
+
+const TOP_CAMPUSES_DATA: TopCampusItem[] = [
+  {
+    id: 'iit-bombay',
+    name: 'IIT Bombay',
+    shortName: 'IITB',
+    slug: 'iit-bombay',
+    image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=80',
+    logo: 'IITB',
+    city: 'Mumbai',
+    state: 'Maharashtra',
+    rating: 4.9,
+    nirfRank: 3,
+    fees: '₹2.2L - ₹3.5L / yr',
+    placement: '23.5 LPA Avg',
+    placementRate: 98
+  },
+  {
+    id: 'iit-delhi',
+    name: 'IIT Delhi',
+    shortName: 'IITD',
+    slug: 'iit-delhi',
+    image: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1000&q=80',
+    logo: 'IITD',
+    city: 'New Delhi',
+    state: 'Delhi',
+    rating: 4.9,
+    nirfRank: 2,
+    fees: '₹2.1L - ₹3.4L / yr',
+    placement: '25.8 LPA Avg',
+    placementRate: 97
+  },
+  {
+    id: 'iisc-bangalore',
+    name: 'IISc Bangalore',
+    shortName: 'IISc',
+    slug: 'iisc-bangalore',
+    image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1000&q=80',
+    logo: 'IISc',
+    city: 'Bengaluru',
+    state: 'Karnataka',
+    rating: 4.95,
+    nirfRank: 1,
+    fees: '₹35K - ₹1.8L / yr',
+    placement: '28.0 LPA Avg',
+    placementRate: 99
+  },
+  {
+    id: 'bits-pilani',
+    name: 'BITS Pilani',
+    shortName: 'BITS',
+    slug: 'bits-pilani',
+    image: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1000&q=80',
+    logo: 'BITS',
+    city: 'Pilani',
+    state: 'Rajasthan',
+    rating: 4.8,
+    nirfRank: 15,
+    fees: '₹5.4L - ₹6.2L / yr',
+    placement: '20.5 LPA Avg',
+    placementRate: 96
+  },
+  {
+    id: 'iim-ahmedabad',
+    name: 'IIM Ahmedabad',
+    shortName: 'IIMA',
+    slug: 'iim-ahmedabad',
+    image: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1000&q=80',
+    logo: 'IIMA',
+    city: 'Ahmedabad',
+    state: 'Gujarat',
+    rating: 4.9,
+    nirfRank: 1,
+    fees: '₹12.0L - ₹24.0L / yr',
+    placement: '34.2 LPA Avg',
+    placementRate: 100
+  },
+  {
+    id: 'nit-trichy',
+    name: 'NIT Trichy',
+    shortName: 'NITT',
+    slug: 'nit-trichy',
+    image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1000&q=80',
+    logo: 'NITT',
+    city: 'Tiruchirappalli',
+    state: 'Tamil Nadu',
+    rating: 4.7,
+    nirfRank: 9,
+    fees: '₹1.8L - ₹2.5L / yr',
+    placement: '15.8 LPA Avg',
+    placementRate: 95
+  },
+  {
+    id: 'aiims-delhi',
+    name: 'AIIMS Delhi',
+    shortName: 'AIIMS',
+    slug: 'aiims-delhi',
+    image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1000&q=80',
+    logo: 'AIIMS',
+    city: 'New Delhi',
+    state: 'Delhi',
+    rating: 4.95,
+    nirfRank: 1,
+    fees: '₹6.8K / yr',
+    placement: 'Medical Residency',
+    placementRate: 100
+  },
+  {
+    id: 'jnu-delhi',
+    name: 'JNU Delhi',
+    shortName: 'JNU',
+    slug: 'jnu-delhi',
+    image: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1000&q=80',
+    logo: 'JNU',
+    city: 'New Delhi',
+    state: 'Delhi',
+    rating: 4.6,
+    nirfRank: 2,
+    fees: '₹15K - ₹45K / yr',
+    placement: 'Research & Govt',
+    placementRate: 92
+  }
+];
+
 // 3D Tilt Card subcomponent for Campus Carousel
-const TiltCard = ({ college, onClick }: { college: College; onClick: () => void }) => {
+const TiltCard = ({ item, onClick }: { item: TopCampusItem; onClick: () => void }) => {
   const cardRef = useRef<HTMLDivElement>(null);
+  const [isHovered, setIsHovered] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
@@ -308,81 +349,171 @@ const TiltCard = ({ college, onClick }: { college: College; onClick: () => void 
     const rect = card.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
-    
-    const rotateX = ((centerY - y) / centerY) * 12; // Max 12 degrees
-    const rotateY = ((x - centerX) / centerX) * 12; // Max 12 degrees
+    const rotateX = ((centerY - y) / centerY) * 10;
+    const rotateY = ((x - centerX) / centerX) * 10;
     
     card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
-    card.style.borderColor = 'rgba(6, 182, 212, 0.45)';
-    card.style.boxShadow = '0 16px 36px rgba(6, 182, 212, 0.2)';
+    card.style.borderColor = 'rgba(6, 182, 212, 0.5)';
+    card.style.boxShadow = '0 16px 36px rgba(6, 182, 212, 0.25)';
   };
 
+  const handleMouseEnter = () => setIsHovered(true);
+
   const handleMouseLeave = () => {
+    setIsHovered(false);
     if (!cardRef.current) return;
     const card = cardRef.current;
     card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0deg)';
-    card.style.borderColor = 'rgba(255, 255, 255, 0.08)';
-    card.style.boxShadow = '0 8px 32px 0 rgba(0, 0, 0, 0.37)';
+    card.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+    card.style.boxShadow = '0 8px 32px 0 rgba(0, 0, 0, 0.4)';
   };
 
   return (
     <div 
       ref={cardRef}
       onMouseMove={handleMouseMove}
+      onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={onClick}
       style={{
-        minWidth: '290px',
-        height: '330px',
-        background: 'rgba(17, 24, 39, 0.45)',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        minWidth: '310px',
+        width: '310px',
+        height: '360px',
+        background: '#0f172a',
+        border: '1px solid rgba(255, 255, 255, 0.12)',
         borderRadius: '20px',
         padding: '20px',
         cursor: 'pointer',
-        transition: 'transform 0.15s ease-out, border-color 0.3s, box-shadow 0.3s',
+        transition: 'transform 0.2s ease-out, border-color 0.3s, box-shadow 0.3s',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'flex-end',
+        justifyContent: 'space-between',
         position: 'relative',
         overflow: 'hidden',
-        boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
+        boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.4)',
         willChange: 'transform, border-color, box-shadow'
       }}
     >
-      {/* Background Image with visual dark gradient overlay */}
+      {/* Skeleton blur placeholder until image loads */}
+      {!imageLoaded && (
+        <div style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'linear-gradient(110deg, #1e293b 8%, #334155 18%, #1e293b 33%)',
+          backgroundSize: '200% 100%',
+          animation: 'pulse 1.5s ease-in-out infinite',
+          zIndex: 0
+        }} />
+      )}
+
+      {/* Real Next.js Optimized Hero Background Image with 1.08x Zoom on Hover */}
+      <Image 
+        src={item.image}
+        alt={item.name}
+        fill
+        sizes="(max-width: 768px) 100vw, 310px"
+        onLoad={() => setImageLoaded(true)}
+        style={{
+          objectFit: 'cover',
+          transition: 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+          transform: isHovered ? 'scale(1.08)' : 'scale(1.0)',
+          zIndex: 0
+        }}
+      />
+
+      {/* Dark Gradient Overlay */}
       <div style={{
         position: 'absolute',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100%',
-        backgroundImage: `linear-gradient(to top, rgba(10, 10, 10, 0.95) 0%, rgba(10, 10, 10, 0.4) 50%, rgba(10, 10, 10, 0.1) 100%), url(${college.imageUrl || 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=600'})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        zIndex: 0,
+        inset: 0,
+        background: 'linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.5) 55%, rgba(0, 0, 0, 0.2) 100%)',
+        zIndex: 1
       }} />
-      
-      {/* Content overlay */}
-      <div style={{ position: 'relative', zIndex: 10 }}>
-        <div style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '8px' }}>
-          <span className="badge badge-cyan" style={{ fontSize: '9px', background: 'rgba(6, 182, 212, 0.15)', borderColor: 'rgba(6, 182, 212, 0.3)', color: '#22d3ee' }}>
-            NIRF #{college.nirfRank}
+
+      {/* Top Header: Logo Badge & NIRF / Rating Badges */}
+      <div style={{ position: 'relative', zIndex: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{
+          width: '38px',
+          height: '38px',
+          borderRadius: '50%',
+          background: '#2563eb',
+          color: '#ffffff',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontWeight: 800,
+          fontSize: '11px',
+          boxShadow: '0 4px 12px rgba(37,99,235,0.4)',
+          border: '1.5px solid rgba(255,255,255,0.3)'
+        }}>
+          {item.shortName || item.logo}
+        </div>
+
+        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+          <span className="badge badge-cyan" style={{ fontSize: '9.5px', background: 'rgba(6, 182, 212, 0.2)', borderColor: 'rgba(6, 182, 212, 0.4)', color: '#22d3ee', fontWeight: 700 }}>
+            NIRF #{item.nirfRank}
           </span>
-          <span className="badge" style={{ fontSize: '9px', background: 'rgba(255,255,255,0.06)', borderColor: 'rgba(255,255,255,0.1)', color: '#e5e7eb', display: 'flex', alignItems: 'center', gap: '3px' }}>
-            <Star size={8} fill="#fbbf24" color="#fbbf24" /> {college.rating}
+          <span className="badge" style={{ fontSize: '9.5px', background: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.2)', color: '#ffffff', display: 'flex', alignItems: 'center', gap: '3px', fontWeight: 600 }}>
+            <Star size={9} fill="#fbbf24" color="#fbbf24" /> {item.rating}
           </span>
         </div>
-        
-        <h4 style={{ fontSize: '17px', fontWeight: 800, color: '#fff', fontFamily: 'var(--font-display)', marginBottom: '3px', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
-          {college.name}
+      </div>
+
+      {/* Bottom Content Area */}
+      <div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        <h4 style={{ fontSize: '18px', fontWeight: 800, color: '#ffffff', fontFamily: 'var(--font-display)', margin: 0, textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>
+          {item.name}
         </h4>
         
-        <p style={{ fontSize: '11.5px', color: 'rgba(255, 255, 255, 0.55)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <Building size={10} /> {college.city}, {college.state}
+        <p style={{ fontSize: '12px', color: 'rgba(255, 255, 255, 0.75)', display: 'flex', alignItems: 'center', gap: '4px', margin: 0 }}>
+          <Building size={12} color="#06b6d4" /> {item.city}, {item.state}
         </p>
+
+        {/* Metrics Bar */}
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          background: 'rgba(255, 255, 255, 0.08)',
+          backdropFilter: 'blur(8px)',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          borderRadius: '10px',
+          padding: '6px 10px',
+          marginTop: '4px',
+          fontSize: '11px',
+          color: '#ffffff'
+        }}>
+          <div>
+            <span style={{ fontSize: '9px', color: 'rgba(255,255,255,0.55)', display: 'block' }}>Fees</span>
+            <strong style={{ color: '#22d3ee' }}>{item.fees}</strong>
+          </div>
+          <div style={{ textAlign: 'right' }}>
+            <span style={{ fontSize: '9px', color: 'rgba(255,255,255,0.55)', display: 'block' }}>Placement</span>
+            <strong style={{ color: '#a855f7' }}>{item.placement}</strong>
+          </div>
+        </div>
+
+        {/* Action Button */}
+        <button style={{
+          marginTop: '6px',
+          width: '100%',
+          padding: '8px 12px',
+          borderRadius: '8px',
+          background: 'linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%)',
+          color: '#ffffff',
+          border: 'none',
+          fontSize: '12px',
+          fontWeight: 700,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '6px',
+          cursor: 'pointer',
+          boxShadow: '0 4px 12px rgba(6, 182, 212, 0.3)'
+        }}>
+          Explore Virtual Twin <ArrowRight size={13} color="#ffffff" />
+        </button>
       </div>
     </div>
   );
@@ -464,17 +595,6 @@ export default function Home() {
     });
   };
 
-  const topCollegesLogos = [
-    { name: 'IIT Bombay', slug: 'iit-bombay', logoText: 'IITB', color: '#1E293B' },
-    { name: 'IIT Delhi', slug: 'iit-delhi', logoText: 'IITD', color: '#1E293B' },
-    { name: 'IISc Bangalore', slug: 'iisc-bangalore', logoText: 'IISc', color: '#1E293B' },
-    { name: 'BITS Pilani', slug: 'bits-pilani', logoText: 'BITS', color: '#1E293B' },
-    { name: 'IIM Ahmedabad', slug: 'iim-ahmedabad', logoText: 'IIMA', color: '#1E293B' },
-    { name: 'JNU Delhi', slug: 'jnu-delhi', logoText: 'JNU', color: '#1E293B' },
-    { name: 'AIIMS Delhi', slug: 'aiims-delhi', logoText: 'AIIMS', color: '#1E293B' },
-    { name: 'NIT Trichy', slug: 'nit-trichy', logoText: 'NITT', color: '#1E293B' }
-  ];
-
   const shortcuts = [
     { title: "3D Campus Tours", description: "Immersive digital twin walks", link: "/globe", icon: Globe, color: "#06b6d4" },
     { title: "AI Recommendations", description: "Personalized matching engine", link: "/recommendation", icon: Compass, color: "#8b5cf6" },
@@ -483,19 +603,33 @@ export default function Home() {
     { title: "Scholarship Finder", description: "Locate private & gov funding", link: "/scholarships", icon: GraduationCap, color: "#10b981" }
   ];
 
+  // Merge database colleges with Top Campus presentation metadata
+  const displayCampuses: TopCampusItem[] = TOP_CAMPUSES_DATA.map(fallback => {
+    const dbMatch = colleges.find(c => c.slug === fallback.slug || (c.name && c.name.toLowerCase().includes(fallback.name.toLowerCase())));
+    if (dbMatch) {
+      return {
+        id: dbMatch.id,
+        name: dbMatch.name,
+        shortName: dbMatch.shortName || fallback.shortName,
+        slug: dbMatch.slug || fallback.slug,
+        image: dbMatch.imageUrl || fallback.image,
+        logo: dbMatch.shortName || fallback.logo,
+        city: dbMatch.city || fallback.city,
+        state: dbMatch.state || fallback.state,
+        rating: dbMatch.rating || fallback.rating,
+        nirfRank: dbMatch.nirfRank || fallback.nirfRank,
+        fees: dbMatch.feesStr || (dbMatch.fees ? `₹${(dbMatch.fees/100000).toFixed(1)}L / yr` : fallback.fees),
+        placement: dbMatch.avgPackage ? `${dbMatch.avgPackage} Avg` : fallback.placement,
+        placementRate: dbMatch.placementRate || fallback.placementRate
+      };
+    }
+    return fallback;
+  });
+
   return (
     <div className="main-container" style={{ display: 'flex', flexDirection: 'column', gap: '40px', position: 'relative', zIndex: 10, width: '100%', maxWidth: '100%', overflowX: 'hidden' }}>
       {/* ─── DYNAMIC VERTICAL PROGRESS INDICATOR ─── */}
-      <div style={{
-        position: 'fixed',
-        top: '60px',
-        left: '260px',
-        right: 0,
-        height: '3px',
-        background: 'rgba(255, 255, 255, 0.03)',
-        zIndex: 99,
-        display: 'block'
-      }}>
+      <div className="vertical-progress-indicator">
         <div style={{
           width: `${scrollProgress}%`,
           height: '100%',
@@ -788,7 +922,7 @@ export default function Home() {
             </button>
           </div>
           
-          {/* Horizontal Tilt Carousel */}
+          {/* Horizontal Tilt Campus Card Carousel with Real Photo Backgrounds & Overlays */}
           <div style={{ 
             display: 'flex', 
             gap: '20px', 
@@ -797,51 +931,13 @@ export default function Home() {
             scrollbarWidth: 'none', 
             WebkitOverflowScrolling: 'touch' 
           }}>
-            {colleges.length > 0 ? (
-              colleges.slice(0, 10).map((c) => (
-                <TiltCard key={c.id} college={c} onClick={() => router.push(`/college/${c.slug}`)} />
-              ))
-            ) : (
-              // Static fallback cards while loading
-              topCollegesLogos.map((item, idx) => (
-                <div 
-                  key={idx}
-                  onClick={() => router.push(`/college/${item.slug}`)}
-                  style={{
-                    minWidth: '290px',
-                    height: '330px',
-                    background: 'rgba(17, 24, 39, 0.45)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                    borderRadius: '20px',
-                    padding: '20px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'flex-end',
-                    position: 'relative',
-                    overflow: 'hidden',
-                    boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.37)'
-                  }}
-                >
-                  <div style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    height: '100%',
-                    background: 'linear-gradient(to top, rgba(10, 10, 10, 0.95) 0%, rgba(10, 10, 10, 0.5) 100%)',
-                    zIndex: 0
-                  }} />
-                  <div style={{ position: 'relative', zIndex: 10 }}>
-                    <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: 'bold', color: '#fff', marginBottom: '12px' }}>
-                      {item.logoText}
-                    </div>
-                    <h4 style={{ fontSize: '17px', fontWeight: 800, color: '#fff', fontFamily: 'var(--font-display)', marginBottom: '3px' }}>{item.name}</h4>
-                    <p style={{ fontSize: '11.5px', color: 'rgba(255, 255, 255, 0.5)' }}>Seeded Institution</p>
-                  </div>
-                </div>
-              ))
-            )}
+            {displayCampuses.map((item) => (
+              <TiltCard 
+                key={item.id} 
+                item={item} 
+                onClick={() => router.push(`/college/${item.slug}`)} 
+              />
+            ))}
           </div>
         </section>
       </div>

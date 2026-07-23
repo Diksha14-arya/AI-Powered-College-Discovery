@@ -42,11 +42,19 @@
   padding: 0;
 }
 
+html,
+body {
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
 body {
   font-family: var(--font-sans);
   background-color: hsl(var(--bg-dark));
   color: hsl(var(--text-primary));
-  overflow-x: hidden;
   line-height: 1.5;
 }
 
@@ -247,8 +255,13 @@ body {
   margin-left: 260px;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
   position: relative;
+  width: calc(100% - 260px);
+  max-width: calc(100% - 260px);
+  box-sizing: border-box;
 }
 
 .sidebar-nav {
@@ -342,6 +355,8 @@ body {
   }
   .main-content {
     margin-left: 0;
+    width: 100%;
+    max-width: 100%;
   }
   .top-bar {
     padding: 12px 16px;
@@ -358,6 +373,8 @@ body {
   }
   .main-content {
     margin-left: 220px;
+    width: calc(100% - 220px);
+    max-width: calc(100% - 220px);
   }
 }
 
@@ -537,8 +554,37 @@ body {
 
 .main-container {
   width: 100%;
-  max-width: 100vw;
+  max-width: 100%;
   overflow-x: hidden;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.vertical-progress-indicator {
+  position: fixed;
+  top: 60px;
+  left: 260px;
+  right: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.03);
+  z-index: 99;
+  display: block;
+}
+
+@media (max-width: 810px) {
+  .vertical-progress-indicator {
+    left: 0;
+  }
+  .floating-badge-1,
+  .floating-badge-2 {
+    display: none !important;
+  }
+}
+
+@media (min-width: 810px) and (max-width: 1200px) {
+  .vertical-progress-indicator {
+    left: 220px;
+  }
 }
 
 /* 7. Premium Hero Component Visual Styles & Animations */
@@ -611,3 +657,182 @@ body {
 
 
 
+/* ────────────────────────────────────────────────────────── */
+/* ─── ACCESSIBILITY & TEXT CONTRAST VISIBILITY FIXES ─── */
+/* ────────────────────────────────────────────────────────── */
+
+/* Target all glass-panel and glass-panel-purple wrappers that have inline white/light backgrounds */
+.glass-panel[style*="background: white"],
+.glass-panel[style*="background: 'white'"],
+.glass-panel[style*="background: \"white\""],
+.glass-panel[style*="background:white"],
+.glass-panel[style*="background:  white"],
+.glass-panel-purple[style*="background: white"],
+.glass-panel-purple[style*="background: 'white'"],
+.glass-panel-purple[style*="background: \"white\""],
+.glass-panel-purple[style*="background:white"],
+.glass-panel-purple[style*="background:  white"] {
+  --text-primary: 240 10% 3.9% !important; /* Near black #09090b */
+  --text-muted: 240 5% 35% !important;     /* Dark gray #4b5563 */
+  color: hsl(var(--text-primary)) !important;
+}
+
+/* Ensure direct children and nested structural elements inherit the proper high-contrast variables */
+.glass-panel[style*="background: white"] h1,
+.glass-panel[style*="background: white"] h2,
+.glass-panel[style*="background: white"] h3,
+.glass-panel[style*="background: white"] h4,
+.glass-panel[style*="background: white"] h5,
+.glass-panel[style*="background: white"] h6,
+.glass-panel[style*="background: white"] strong,
+.glass-panel[style*="background: white"] p,
+.glass-panel[style*="background: white"] li,
+.glass-panel[style*="background: white"] label,
+.glass-panel[style*="background: 'white'"] h1,
+.glass-panel[style*="background: 'white'"] h2,
+.glass-panel[style*="background: 'white'"] h3,
+.glass-panel[style*="background: 'white'"] h4,
+.glass-panel[style*="background: 'white'"] h5,
+.glass-panel[style*="background: 'white'"] h6,
+.glass-panel[style*="background: 'white'"] strong,
+.glass-panel[style*="background: 'white'"] p,
+.glass-panel[style*="background: 'white'"] li,
+.glass-panel[style*="background: 'white'"] label,
+.glass-panel-purple[style*="background: white"] h1,
+.glass-panel-purple[style*="background: white"] h2,
+.glass-panel-purple[style*="background: white"] h3,
+.glass-panel-purple[style*="background: white"] h4,
+.glass-panel-purple[style*="background: white"] h5,
+.glass-panel-purple[style*="background: white"] h6,
+.glass-panel-purple[style*="background: white"] strong,
+.glass-panel-purple[style*="background: white"] p,
+.glass-panel-purple[style*="background: white"] li,
+.glass-panel-purple[style*="background: white"] label,
+.glass-panel-purple[style*="background: 'white'"] h1,
+.glass-panel-purple[style*="background: 'white'"] h2,
+.glass-panel-purple[style*="background: 'white'"] h3,
+.glass-panel-purple[style*="background: 'white'"] h4,
+.glass-panel-purple[style*="background: 'white'"] h5,
+.glass-panel-purple[style*="background: 'white'"] h6,
+.glass-panel-purple[style*="background: 'white'"] strong,
+.glass-panel-purple[style*="background: 'white'"] p,
+.glass-panel-purple[style*="background: 'white'"] li,
+.glass-panel-purple[style*="background: 'white'"] label {
+  color: hsl(var(--text-primary)) !important;
+}
+
+/* Specifically style muted text blocks under light cards to dark gray for hierarchy */
+.glass-panel[style*="background: white"] p,
+.glass-panel[style*="background: white"] li,
+.glass-panel[style*="background: 'white'"] p,
+.glass-panel[style*="background: 'white'"] li,
+.glass-panel-purple[style*="background: white"] p,
+.glass-panel-purple[style*="background: white"] li,
+.glass-panel-purple[style*="background: 'white'"] p,
+.glass-panel-purple[style*="background: 'white'"] li {
+  color: hsl(var(--text-muted)) !important;
+}
+
+/* Improve contrast of neon accent colors on light card backgrounds (change cyan text to darker cyan/blue) */
+.glass-panel[style*="background: white"] [style*="color: hsl(var(--primary-cyan))"],
+.glass-panel[style*="background: 'white'"] [style*="color: hsl(var(--primary-cyan))"],
+.glass-panel-purple[style*="background: white"] [style*="color: hsl(var(--primary-cyan))"],
+.glass-panel-purple[style*="background: 'white'"] [style*="color: hsl(var(--primary-cyan))"],
+.glass-panel[style*="background: white"] [style*="color: 'hsl(var(--primary-cyan))'"],
+.glass-panel[style*="background: 'white'"] [style*="color: 'hsl(var(--primary-cyan))'"] {
+  color: #0284c7 !important; /* High contrast cyan-600 */
+}
+
+/* Badge contrast overrides inside light card panels */
+.glass-panel[style*="background: white"] .badge:not(.badge-cyan):not(.badge-purple):not(.badge-pink),
+.glass-panel[style*="background: 'white'"] .badge:not(.badge-cyan):not(.badge-purple):not(.badge-pink),
+.glass-panel-purple[style*="background: white"] .badge:not(.badge-cyan):not(.badge-purple):not(.badge-pink),
+.glass-panel-purple[style*="background: 'white'"] .badge:not(.badge-cyan):not(.badge-purple):not(.badge-pink) {
+  background: #f3f4f6 !important;
+  color: #374151 !important;
+  border-color: #e5e7eb !important;
+}
+
+.glass-panel[style*="background: white"] .badge-cyan,
+.glass-panel[style*="background: 'white'"] .badge-cyan,
+.glass-panel-purple[style*="background: white"] .badge-cyan,
+.glass-panel-purple[style*="background: 'white'"] .badge-cyan {
+  background: #ecfeff !important;
+  color: #0891b2 !important;
+  border-color: rgba(8, 145, 178, 0.2) !important;
+}
+
+.glass-panel[style*="background: white"] .badge-purple,
+.glass-panel[style*="background: 'white'"] .badge-purple,
+.glass-panel-purple[style*="background: white"] .badge-purple,
+.glass-panel-purple[style*="background: 'white'"] .badge-purple {
+  background: #faf5ff !important;
+  color: #7c3aed !important;
+  border-color: rgba(124, 58, 237, 0.2) !important;
+}
+
+.glass-panel[style*="background: white"] .badge-pink,
+.glass-panel[style*="background: 'white'"] .badge-pink,
+.glass-panel-purple[style*="background: white"] .badge-pink,
+.glass-panel-purple[style*="background: 'white'"] .badge-pink {
+  background: #fff1f2 !important;
+  color: #db2777 !important;
+  border-color: rgba(219, 39, 119, 0.2) !important;
+}
+
+/* Reset variables back to default light theme colors inside nested dark gray boxes */
+.glass-panel[style*="background: white"] [style*="background: hsl(var(--bg-gray))"],
+.glass-panel[style*="background: white"] [style*="background: 'hsl(var(--bg-gray))'"],
+.glass-panel[style*="background: 'white'"] [style*="background: hsl(var(--bg-gray))"],
+.glass-panel[style*="background: 'white'"] [style*="background: 'hsl(var(--bg-gray))'"],
+.glass-panel-purple[style*="background: white"] [style*="background: hsl(var(--bg-gray))"],
+.glass-panel-purple[style*="background: white"] [style*="background: 'hsl(var(--bg-gray))'"],
+.glass-panel-purple[style*="background: 'white'"] [style*="background: hsl(var(--bg-gray))"],
+.glass-panel-purple[style*="background: 'white'"] [style*="background: 'hsl(var(--bg-gray))'"] {
+  --text-primary: 210 20% 98% !important;
+  --text-muted: 210 10% 70% !important;
+}
+
+/* Ensure nested elements inside reset dark boxes inherit the correct contrast color */
+.glass-panel[style*="background: white"] [style*="background: hsl(var(--bg-gray))"] h1,
+.glass-panel[style*="background: white"] [style*="background: hsl(var(--bg-gray))"] h2,
+.glass-panel[style*="background: white"] [style*="background: hsl(var(--bg-gray))"] h3,
+.glass-panel[style*="background: white"] [style*="background: hsl(var(--bg-gray))"] h4,
+.glass-panel[style*="background: white"] [style*="background: hsl(var(--bg-gray))"] h5,
+.glass-panel[style*="background: white"] [style*="background: hsl(var(--bg-gray))"] h6,
+.glass-panel[style*="background: white"] [style*="background: hsl(var(--bg-gray))"] strong,
+.glass-panel[style*="background: white"] [style*="background: hsl(var(--bg-gray))"] p,
+.glass-panel[style*="background: white"] [style*="background: hsl(var(--bg-gray))"] li,
+.glass-panel[style*="background: white"] [style*="background: hsl(var(--bg-gray))"] span:not(.badge),
+.glass-panel[style*="background: 'white'"] [style*="background: hsl(var(--bg-gray))"] h1,
+.glass-panel[style*="background: 'white'"] [style*="background: hsl(var(--bg-gray))"] h2,
+.glass-panel[style*="background: 'white'"] [style*="background: hsl(var(--bg-gray))"] h3,
+.glass-panel[style*="background: 'white'"] [style*="background: hsl(var(--bg-gray))"] h4,
+.glass-panel[style*="background: 'white'"] [style*="background: hsl(var(--bg-gray))"] h5,
+.glass-panel[style*="background: 'white'"] [style*="background: hsl(var(--bg-gray))"] h6,
+.glass-panel[style*="background: 'white'"] [style*="background: hsl(var(--bg-gray))"] strong,
+.glass-panel[style*="background: 'white'"] [style*="background: hsl(var(--bg-gray))"] p,
+.glass-panel[style*="background: 'white'"] [style*="background: hsl(var(--bg-gray))"] li,
+.glass-panel[style*="background: 'white'"] [style*="background: hsl(var(--bg-gray))"] span:not(.badge) {
+  color: hsl(var(--text-primary)) !important;
+}
+
+/* Form Input Readability - Always dark text inside light background inputs */
+.form-input,
+.form-select {
+  color: #111827 !important;
+}
+
+.form-input::placeholder {
+  color: #6b7280 !important;
+}
+
+.form-input:focus,
+.form-select:focus {
+  color: #111827 !important;
+}
+
+.form-select option {
+  color: #111827 !important;
+  background: white !important;
+}

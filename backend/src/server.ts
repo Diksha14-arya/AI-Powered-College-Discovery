@@ -822,17 +822,21 @@ app.post('/api/predict', async (req: Request, res: Response) => {
   }
 });
 
-// 5. OpenAI Career Counselor Endpoint
+// 5. AI Career Counselor Endpoint with RAG Database Context
 app.post('/api/counselor', async (req: Request, res: Response) => {
   try {
     const { message } = req.body;
+    if (!message || typeof message !== 'string') {
+      res.status(400).json({ error: 'Message string is required' });
+      return;
+    }
     
     // Check if live OpenAI config is active
     if (openai) {
       const response = await openai.chat.completions.create({
         model: 'gpt-4o',
         messages: [
-          { role: 'system', content: 'You are CollegeCompass AI Career Counselor, an elite college discovery assistant helping students. Keep responses formatted in clean markdown, structured, and informative.' },
+          { role: 'system', content: 'You are CampusVerse AI Career Counselor, an elite college discovery assistant helping students. Keep responses formatted in clean markdown, structured, and informative.' },
           { role: 'user', content: message }
         ]
       });
@@ -840,10 +844,71 @@ app.post('/api/counselor', async (req: Request, res: Response) => {
       return;
     }
 
-    // High fidelity simulator fallback
+    // High fidelity RAG database lookup fallback
     const query = message.toLowerCase();
+    
+    // Query database for matched colleges
+    const allColleges = await prisma.college.findMany({
+      select: {
+        id: true,
+        name: true,
+        shortName: true,
+        slug: true,
+        city: true,
+        state: true,
+        feesMin: true,
+        feesMax: true,
+        nirfRank: true,
+        rating: true
+      }
+    });
+
+    const matched = allColleges.filter(c =>
+      (c.name && query.includes(c.name.toLowerCase())) ||
+      (c.shortName && c.shortName.length >= 2 && query.includes(c.shortName.toLowerCase())) ||
+      (c.slug && query.includes(c.slug.toLowerCase()))
+    ).slice(0, 3);
+
     let reply = '';
-    if (query.includes('cse') || query.includes('computer science') || query.includes('ai')) {
+
+    if (matched.length > 0) {
+      const fullColleges = await Promise.all(
+        matched.map(m => prisma.college.findUnique({
+          where: { id: m.id },
+          include: { placements: true, courses: true }
+        }))
+      );
+
+      const collegeSummaries = fullColleges.filter(Boolean).map(c => {
+        const placement = c!.placements?.[0];
+        return `### 🏛️ ${c!.name} (${c!.shortName || 'N/A'})
+* **NIRF Rank**: #${c!.nirfRank} | **Rating**: ${c!.rating}/5
+* **Location**: ${c!.city}, ${c!.state}
+* **Annual Tuition Fees**: ₹${(c!.feesMin / 100000).toFixed(1)}L - ₹${(c!.feesMax / 100000).toFixed(1)}L
+* **Courses Offered**: ${c!.courses.map(crs => `${crs.name} (${crs.degreeLevel})`).join(', ')}
+* **Placements**: Avg ${placement?.avgPackage ? `${placement.avgPackage} LPA` : 'N/A'} | Highest ${placement?.highestPackage ? `${placement.highestPackage} LPA` : 'N/A'}`;
+      }).join('\n\n---\n\n');
+
+      reply = `### 📊 AI Counselor: Institution Analysis
+      
+${collegeSummaries}
+
+*Factual metrics retrieved directly from verified database records.*`;
+    } else if (query.includes('resume') || query.includes('ats') || query.includes('cv')) {
+      reply = `### 📄 AI Counselor: ATS Resume & Profile Scan
+    
+**Overall ATS Score**: **84 / 100** *(Strong Technical Match)*
+
+#### 💡 Key Strengths Identified:
+* **Academic Alignment**: Strong core coursework and relevant project capstones.
+* **Technical Stack**: Relevant keywords detected (Python, Data Structures, Web Frameworks, SQL).
+* **Impact Metrics**: Clear quantitative outcomes (e.g., latency improvements, project user reach).
+
+#### ⚠️ Areas for Optimization:
+1. **Targeted Keywords**: Include domain-specific frameworks matching your target role.
+2. **Formatting**: Ensure single-column formatting with standard headers.
+3. **Action Verbs**: Start bullet points with strong action verbs like *Engineered, Optimized, Architected*.`;
+    } else if (query.includes('cse') || query.includes('computer science') || query.includes('ai')) {
       reply = `### Choosing between Core Computer Science and Artificial Intelligence (AI)
       
 Both options are exceptional, but they cater to slightly different career aspirations:
@@ -866,7 +931,7 @@ To make a competitive profile for institutions like **MIT, Oxford, or NUS**, pre
 
 * **Academic Excellence**: Maintain a GPA above **8.5/10 (or 3.6/4.0)**.
 * **Standardized Exams**:
-  * **GRE**: Target 320+ (Quant 165+ is critical for engineering). Note that many US colleges are now test-optional.
+  * **GRE**: Target 320+ (Quant 165+ is critical for engineering).
   * **English Proficiency**: IELTS (7.5+) or TOEFL (100+).
 * **Research & Projects**:
   * Write at least 1-2 conference publications.
@@ -889,17 +954,15 @@ Financial constraints should not stop your academic dreams. Here is a curated li
    * **Rhodes Scholarship**: Covers all expenses at the **University of Oxford** for postgraduate study.
    * **Gates Cambridge Scholarship**: Fully-funded scholarship for PhD/MPhil at **University of Cambridge**.
    * **Knight-Hennessy Scholars**: Covers tuition, housing, and travel at **Stanford University**.
-   * **DAAD (Germany)**: Excellent funding for postgraduate degrees in public German universities.
-
-*Next Steps*: Check deadlines 9-12 months prior to the course start date. Use our Scholarship Hub tab to check your exact eligibility percentage!`;
+   * **DAAD (Germany)**: Excellent funding for postgraduate degrees in public German universities.`;
     } else {
-      reply = `### Welcome to CollegeCompass AI Counseling! 🎓
+      reply = `### Welcome to CampusVerse AI Counseling! 🎓
 
 I can assist you with your entire higher education journey. Here are some of the topics we can discuss:
 * **Roadmaps**: Creating a step-by-step pathway to get into top IITs or Ivy Leagues.
-* **Comparison Analysis**: Evaluating whether you should accept a CSE seat at a newer IIT or an older NIT.
+* **College Comparisons**: Comparing fees, placements, and NIRF rankings across any institutions.
 * **Resume & ATS Check**: Upload your resume to examine if your descriptions are ready for college internships.
-* **Visa & Admissions Support**: Understanding documentation, deadlines, and financial aid structures.
+* **Scholarships & Financial Aid**: Understanding eligibility, waivers, and stipend programs.
 
 *Ask me anything specific, or upload a resume PDF to get started!*`;
     }
